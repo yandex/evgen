@@ -1,0 +1,102 @@
+Constants:
+
+  Events: &Events Events
+  GlobalParameters: &GlobalParameters .GlobalParams
+  PlatformParameters: &PlatformParameters .PlatformParams
+  parameters: &parameters parameters
+  type: &type type
+  description: &description description
+  platforms: &platforms platforms
+  app_versions: &app_versions app_versions
+  ticket: &ticket ticket
+  in_progress: &in_progress in_progress
+  optional: &optional optional
+  default_value: &default_value default_value
+  int: &int Int
+  long_int: &long_int Long Int
+  double: &double Double
+  bool: &bool Bool
+  time_ms: &time_ms TimeMilliseconds
+  string: &string String
+  enum: &enum Enum
+  inheritance: &inheritance inheritance
+
+*inheritance :
+    android: &android Android
+    ios: &ios iOS
+    flutter: &flutter Flutter
+    web_smart_tv: &web_smart_tv WebSmartTV
+    unity: &unity Unity
+
+*GlobalParameters :
+    *description : Глобальные параметры с примитивными типами
+    *parameters :
+        isLoggedIn:
+            *type : *bool
+            *description : Авторизован ли пользователь
+        screenWidth:
+            *type : *int
+            *description : Ширина экрана
+        userId:
+            *type : *string
+            *description : Строки не преобразуются ни в одном режиме
+
+*PlatformParameters :
+    *android : &platform_params
+        *description : Платформенные параметры с примитивными типами
+        *parameters :
+            pictureInPicture:
+                *type : *bool
+                *description : Включён ли режим «картинка в картинке»
+    *ios : *platform_params
+    *flutter : *platform_params
+    *web_smart_tv : *platform_params
+    *unity : *platform_params
+
+*Events :
+    Player:
+        Started:
+            v1:
+                *description : Событие с примитивными параметрами всех типов
+                *parameters :
+                    position:
+                        *type : *long_int
+                        *description : Позиция воспроизведения
+                    progress:
+                        *type : *double
+                        *description : Доля просмотренного
+                    startedAt:
+                        *type : *time_ms
+                        *description : Время начала воспроизведения
+                    contentId:
+                        *type : *string
+                        *description : Строки не преобразуются
+                    quality:
+                        *type :
+                            *enum :
+                                values : [hd, sd]
+                        *description : Enum отправляется как и раньше
+                    downloaded:
+                        *type : *bool
+                        *default_value : false
+                        *description : Контент загружен локально
+                    bitrate:
+                        *type : *int
+                        *optional : true
+                        *description : Битрейт, если известен (optional — null остаётся null)
+                *platforms :
+                    *android :
+                      *app_versions : *in_progress
+                      *ticket : https://your-tracker.com
+                    *ios :
+                      *app_versions : *in_progress
+                      *ticket : https://your-tracker.com
+                    *flutter :
+                      *app_versions : *in_progress
+                      *ticket : https://your-tracker.com
+                    *web_smart_tv :
+                      *app_versions : *in_progress
+                      *ticket : https://your-tracker.com
+                    *unity :
+                      *app_versions : *in_progress
+                      *ticket : https://your-tracker.com

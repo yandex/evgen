@@ -1,5 +1,5 @@
 interface {{classname}}Tracker {
-    fun trackEvent(event: String, parameters: Map<String, Any>)
+    fun trackEvent(event: String, parameters: Map<String, {{>trackerValueType}}>)
 }
 
 interface {{classname}}GlobalParamsProvider {
@@ -35,9 +35,9 @@ class {{classname}}GlobalParams(
     {{/if}}
     {{/each}}
     {{/filterDefined}}
-    internal fun writeAllTo(target: MutableMap<String, Any>) {
+    internal fun writeAllTo(target: MutableMap<String, {{>valueType}}>) {
         {{#each globalParameters.parameters}}
-        target["{{paramNameCase this.name}}"] = {{#unless (isConst this.type)}}this.{{/unless}}{{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
+        target["{{paramNameCase this.name}}"] = {{#unless (isConst this.type)}}this.{{/unless}}{{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}{{>stringifySuffix parameter=this nullable=(isNullableParameter this)}}
         {{/each}}
     }
 }
@@ -71,9 +71,9 @@ class {{classname}}PlatformParams(
     {{/each}}
     {{/filterDefined}}
     {{/if}}
-    internal fun writeAllTo(target: MutableMap<String, Any>) {
+    internal fun writeAllTo(target: MutableMap<String, {{>valueType}}>) {
         {{#each platformParameters.parameters}}
-        target["{{paramNameCase this.name}}"] = {{#unless (isConst this.type)}}this.{{/unless}}{{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
+        target["{{paramNameCase this.name}}"] = {{#unless (isConst this.type)}}this.{{/unless}}{{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}{{>stringifySuffix parameter=this nullable=(isNullableParameter this)}}
         {{/each}}
     }
 }

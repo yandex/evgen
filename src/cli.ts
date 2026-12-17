@@ -10,7 +10,12 @@ import { parseEvents } from './parsers';
 import { CodeLanguage, Config, DocsType } from './types/evgen-config';
 import { RawEvents } from './types/raw-types';
 import { singlePlatformEvents } from './parsers/single-platform-events';
-import { logger, resolveLanguageVersion } from './helpers';
+import {
+    logger,
+    resolveLanguageVersion,
+    resolveSendPrimitiveParametersType,
+    DEFAULT_SEND_PRIMITIVE_PARAMETERS_TYPE,
+} from './helpers';
 
 const program = new Command();
 
@@ -44,7 +49,16 @@ program
     .action(async (options) => {
         try {
             const config: Config = await parseConfigFile(options.evgen_config_path);
+            const defaultSendPrimitiveParametersType =
+                resolveSendPrimitiveParametersType(
+                    config.options?.send_primitive_parameters_type,
+                    'options.send_primitive_parameters_type'
+                ) ?? DEFAULT_SEND_PRIMITIVE_PARAMETERS_TYPE;
             for (const [name, codeConfig] of Object.entries(config.code ?? {})) {
+                resolveSendPrimitiveParametersType(
+                    codeConfig.send_primitive_parameters_type,
+                    `${name}.send_primitive_parameters_type`
+                );
                 if (
                     codeConfig.package_name !== undefined &&
                     typeof codeConfig.package_name !== 'string'
@@ -108,6 +122,9 @@ program
                                         codeConfig.not_send_null_parameters ??
                                         config.options?.not_send_null_parameters ??
                                         false,
+                                    sendPrimitiveParametersType:
+                                        codeConfig.send_primitive_parameters_type ??
+                                        defaultSendPrimitiveParametersType,
                                     paramNameCase: codeConfig.param_name_case,
                                     languageVersion: resolveLanguageVersion(
                                         codeConfig.language_version

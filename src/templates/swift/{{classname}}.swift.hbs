@@ -44,15 +44,15 @@ public struct {{classname}}GlobalParams {
         {{/filterDefined}}
         {{#isEmpty globalParameters.parameters~}}let{{else}}var{{~/isEmpty}} options = [String: {{anyType}}](minimumCapacity: {{length globalParameters.parameters}})
         {{#each globalParameters.parameters}}
-        {{#eq this.type 'Bool'}}
+        {{#and (isLegacyPrimitiveSending) (eq this.type 'Bool')}}
         if {{camelcase this.name}} {
             options["{{paramNameCase this.name}}"] = "true"
         } else {
             options["{{paramNameCase this.name}}"] = "false"
         }
         {{else}}
-        options["{{paramNameCase this.name}}"] = {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
-        {{/eq}}
+        options["{{paramNameCase this.name}}"] = {{>stringifyValue parameter=this}}
+        {{/and}}
         {{/each}}
         return options
     }
@@ -108,7 +108,7 @@ public struct {{classname}}PlatformParams {
         {{#isEmpty platformParameters.parameters~}}let{{else}}var{{~/isEmpty}} options = [String: {{anyType}}](minimumCapacity: {{length platformParameters.parameters}})
         {{#if platformParameters}}
         {{#each platformParameters.parameters}}
-        options["{{paramNameCase this.name}}"] = {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
+        options["{{paramNameCase this.name}}"] = {{>stringifyValue parameter=this}}
         {{/each}}
         {{/if}}
         return options
@@ -257,15 +257,15 @@ public final class {{classname}} {
         {{/filterDefined}}
         var options = [String: {{anyType}}](minimumCapacity: {{sum (length this.parameters) (length @root.globalParameters.parameters) (length @root.platformParameters.parameters)}}{{#unless @root.disableSendingMeta}} + 1{{/unless}})
         {{#each this.parameters}}
-        {{#eq this.type 'Bool'}}
+        {{#and (isLegacyPrimitiveSending) (eq this.type 'Bool')}}
         if {{camelcase this.name}} {
             options["{{paramNameCase this.name}}"] = "true"
         } else {
             options["{{paramNameCase this.name}}"] = "false"
         }
         {{else}}
-        options["{{paramNameCase this.name}}"] = {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
-        {{/eq}}
+        options["{{paramNameCase this.name}}"] = {{>stringifyValue parameter=this}}
+        {{/and}}
         {{/each}}
         {{#unless @root.disableSendingMeta}}
         {{#if @root.sendMetaInterfaces}}

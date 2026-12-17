@@ -43,7 +43,7 @@ public final class EvgenAnalytics {
         void trackEvent(final String eventName, final Map<String, ?> parameters);
     }
     
-    public EvgenAppAnalytics(Tracker tracker, GlobalParamsProvider globalParamsProvider, PlatformParamsProvider platformParamsProvider) {
+    public EvgenAnalytics(Tracker tracker, GlobalParamsProvider globalParamsProvider, PlatformParamsProvider platformParamsProvider) {
         this.tracker = tracker;
         this.globalParamsProvider = globalParamsProvider;
         this.platformParamsProvider = platformParamsProvider;
@@ -56,7 +56,7 @@ public final class EvgenAnalytics {
         this.tracker.trackEvent(eventName, mergedParams);
     }
     
-    private Map<String, Object>  makeMeta(int event_version, Map<String, ?> interfaces ) {
+    private Map<String, Object> makeMeta(int event_version, Map<String, ?> interfaces) {
         Map<String, Object> metaDict = new HashMap<>();
         Map<String, Object> eventDict = new HashMap<>();
         eventDict.put("version", event_version);

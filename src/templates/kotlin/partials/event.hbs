@@ -50,15 +50,19 @@
         {{/each}}
         {{/filterDefined}}
         {{#if @root.disableSendingMeta}}
-        val parameters = HashMap<String, Any>({{hashMapCapacity (sum (length this.parameters) (length @root.globalParameters.parameters) (length @root.platformParameters.parameters))}})
+        val parameters = HashMap<String, {{>valueType}}>({{hashMapCapacity (sum (length this.parameters) (length @root.globalParameters.parameters) (length @root.platformParameters.parameters))}})
         {{else}}
-        val parameters = HashMap<String, Any>({{hashMapCapacity (sum (length this.parameters) (length @root.globalParameters.parameters) (length @root.platformParameters.parameters) 1)}})
+        val parameters = HashMap<String, {{>valueType}}>({{hashMapCapacity (sum (length this.parameters) (length @root.globalParameters.parameters) (length @root.platformParameters.parameters) 1)}})
         {{/if}}
         {{#each this.parameters}}
         parameters["{{paramNameCase this.name}}"] = {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
-        {{~#contains (toArray 'Int' 'Long' 'Double' 'Boolean') (typeFormat this)~}}
-            .toString()
-        {{~/contains}}
+        {{~#if (isLegacyPrimitiveSending)~}}
+            {{~#contains (toArray 'Int' 'Long' 'Double' 'Boolean') (typeFormat this)~}}
+                .toString()
+            {{~/contains~}}
+        {{~else~}}
+            {{~>stringifySuffix parameter=this nullable=(eq this.defaultValue null)~}}
+        {{~/if}}
 
         {{/each}}
         {{#unless @root.disableSendingMeta}}

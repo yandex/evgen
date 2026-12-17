@@ -1,0 +1,54 @@
+.GlobalParams:
+    description: Глобальные параметры со значением по умолчанию из другого параметра
+    parameters:
+        defaultGlobalLevel:
+            type:
+                Enum:
+                    values: [1, 2]
+            description: Enum с числовыми значениями
+        globalLevel:
+            type: Int
+            default_value: !ref defaultGlobalLevel
+            description: Int со значением по умолчанию из Enum
+
+.PlatformParams:
+    Android: &platform_params
+        description: Платформенные параметры со значением по умолчанию из другого параметра
+        parameters:
+            defaultPlatformLevel:
+                type:
+                    Enum:
+                        values: [1, 2]
+                description: Enum с числовыми значениями
+            platformLevel:
+                type: Int
+                default_value: !ref defaultPlatformLevel
+                description: Int со значением по умолчанию из Enum
+    iOS: *platform_params
+    Flutter: *platform_params
+    WebSmartTV: *platform_params
+    Unity: *platform_params
+
+Events:
+    Player:
+        Started:
+            v1:
+                description: Событие с Int, значение по умолчанию которого берётся из другого параметра
+                parameters:
+                    defaultLevel:
+                        type:
+                            Enum:
+                                values: [1, 2]
+                        description: Enum с числовыми значениями
+                    level:
+                        type: Int
+                        default_value: !ref defaultLevel
+                        description: Int со значением по умолчанию из Enum
+                platforms:
+                    Android: &platform
+                        app_versions: in_progress
+                        ticket: https://your-tracker.com
+                    iOS: *platform
+                    Flutter: *platform
+                    WebSmartTV: *platform
+                    Unity: *platform

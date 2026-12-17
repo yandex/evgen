@@ -1,0 +1,9 @@
+{{~#if (isEmpty (stringifiedParameters parameters))~}}
+    {{~value~}}
+{{~else~}}
+    {{#if imported}}_{{/if}}stringifyPrimitiveParameters({{value}}, [
+    {{~#each (stringifiedParameters parameters)~}}
+        '{{paramNameCase this.name}}'{{#unless @last}}, {{/unless}}
+    {{~/each~}}
+    ])
+{{~/if~}}

@@ -1,4 +1,4 @@
-{{~#contains (toArray 'Int' 'Double') (typeFormat parameter)~}}
+{{~#and (isLegacyPrimitiveSending) (contains (toArray 'Int' 'Double') (typeFormat parameter))~}}
     "\({{~camelcase parameter.name~}})"
 {{~else~}}
     {{~#if (isEnum parameter.type)~}}
@@ -10,4 +10,4 @@
             {{~camelcase parameter.name~}}
         {{~/if~}}
     {{~/if~}}
-{{~/contains~}}
+{{~/and~}}

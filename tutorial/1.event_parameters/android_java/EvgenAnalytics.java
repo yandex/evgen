@@ -43,7 +43,7 @@ public final class EvgenAnalytics {
         void trackEvent(final String eventName, final Map<String, ?> parameters);
     }
     
-    public EvgenAppAnalytics(Tracker tracker, GlobalParamsProvider globalParamsProvider, PlatformParamsProvider platformParamsProvider) {
+    public EvgenAnalytics(Tracker tracker, GlobalParamsProvider globalParamsProvider, PlatformParamsProvider platformParamsProvider) {
         this.tracker = tracker;
         this.globalParamsProvider = globalParamsProvider;
         this.platformParamsProvider = platformParamsProvider;

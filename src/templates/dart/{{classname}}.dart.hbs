@@ -38,7 +38,7 @@ class {{classname}}GlobalParams {
     {{/each}}
   }) : parameters = {
           {{#each globalParameters.parameters}}
-          '{{paramNameCase this.name}}': {{#if (and (isRef this.defaultValue) (not (isConst this.type)))}}{{camelcase this.name}} ?? {{paramNameCase (extractRef this.defaultValue)}}.value{{else}}{{>variableValueFormat parameter=this}}{{/if}},
+          '{{paramNameCase this.name}}': {{#if (and (isRef this.defaultValue) (not (isConst this.type)))}}{{#if (isStringifiedParameter this)}}({{/if}}{{camelcase this.name}} ?? {{paramNameCase (extractRef this.defaultValue)}}.value{{#if (isStringifiedParameter this)}}).toString(){{/if}}{{else}}{{>stringifyValue parameter=this}}{{/if}},
           {{/each}}
         };
   {{/if}}
@@ -68,7 +68,7 @@ class {{classname}}PlatformParams {
     {{/each}}
   }) : parameters = {
           {{#each platformParameters.parameters}}
-          '{{paramNameCase this.name}}': {{#if (and (isRef this.defaultValue) (not (isConst this.type)))}}{{camelcase this.name}} ?? {{camelcase (extractRef this.defaultValue)}}.value{{else}}{{>variableValueFormat parameter=this}}{{/if}},
+          '{{paramNameCase this.name}}': {{#if (and (isRef this.defaultValue) (not (isConst this.type)))}}{{#if (isStringifiedParameter this)}}({{/if}}{{camelcase this.name}} ?? {{camelcase (extractRef this.defaultValue)}}.value{{#if (isStringifiedParameter this)}}).toString(){{/if}}{{else}}{{>stringifyValue parameter=this}}{{/if}},
           {{/each}}
         };
   {{/if}}
@@ -178,7 +178,7 @@ class {{classname}} {
     {{else}}
     final parameters = <String, dynamic>{
       {{#each this.parameters}}
-      '{{paramNameCase this.name}}': {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}},
+      '{{paramNameCase this.name}}': {{#if (isRef this.defaultValue)}}_{{/if}}{{>stringifyValue parameter=this}},
       {{/each}}
     };
     {{/if}}

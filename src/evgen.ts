@@ -4,7 +4,11 @@ import { resolve } from 'path';
 import { get, groupBy, sortBy, uniq, uniqBy, uniqWith } from 'lodash';
 
 import { compileTemplates } from './compiler';
-import { CodeLanguage, type CaseMode } from './types/evgen-config';
+import {
+    CodeLanguage,
+    type CaseMode,
+    type SendPrimitiveParametersType,
+} from './types/evgen-config';
 import { SinglePlatformParameterType } from './types/data-types';
 import { typeFormat as kotlinTypeFormat } from './languages/kotlin/types';
 import {
@@ -24,6 +28,7 @@ import {
     isEnum,
     extractRef,
     pascalCase,
+    DEFAULT_SEND_PRIMITIVE_PARAMETERS_TYPE,
 } from './helpers';
 
 const DEFAULT_CLASS_NAME = 'EvgenAnalytics';
@@ -41,6 +46,7 @@ interface CodeGenerateOptions extends GenerateOptions {
     sendMetaEvent?: boolean;
     sendMetaInterfaces?: boolean;
     notSendNullParameters?: boolean;
+    sendPrimitiveParametersType?: SendPrimitiveParametersType;
     paramNameCase?: CaseMode;
     languageVersion?: string;
     splitByNamespace?: boolean;
@@ -159,6 +165,8 @@ export const generateEventsCode = async (
         sendMetaEvent: options.sendMetaEvent,
         sendMetaInterfaces: options.sendMetaInterfaces,
         notSendNullParameters: options.notSendNullParameters,
+        sendPrimitiveParametersType:
+            options.sendPrimitiveParametersType ?? DEFAULT_SEND_PRIMITIVE_PARAMETERS_TYPE,
         paramNameCase: options.paramNameCase,
         languageVersion: options.languageVersion,
     };

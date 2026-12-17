@@ -1,0 +1,17 @@
+{{~!-- Значение параметра для словаря options. В новых режимах при выключенном not_send_null_parameters
+     nil заменяется на NSNull: присваивание nil удалило бы ключ. --~}}
+{{~#if (isLegacyPrimitiveSending)~}}
+    {{#if (isRef parameter.defaultValue)}}_{{/if}}{{~>variableValueFormat parameter=parameter~}}
+{{~else~}}
+    {{~#if (isNullableParameter parameter)~}}
+        {{~>variableValueFormat parameter=parameter~}}
+        {{~#if (isStringifiedParameter parameter)}}.map { "\($0)" }{{/if~}}
+        {{~#unless @root.notSendNullParameters}} ?? NSNull(){{/unless~}}
+    {{~else~}}
+        {{~#if (isStringifiedParameter parameter)~}}
+            "\({{#if (isRef parameter.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=parameter}})"
+        {{~else~}}
+            {{#if (isRef parameter.defaultValue)}}_{{/if}}{{~>variableValueFormat parameter=parameter~}}
+        {{~/if~}}
+    {{~/if~}}
+{{~/if~}}

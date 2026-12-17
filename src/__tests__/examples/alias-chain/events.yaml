@@ -1,0 +1,21 @@
+.GlobalTypes:
+    BaseCount: Int
+    Count: !ref BaseCount
+
+Events:
+    Player:
+        Started:
+            v1:
+                description: Событие с параметром, тип которого — алиас через цепочку
+                parameters:
+                    itemsCount:
+                        type: !ref Count
+                        description: Алиас Count -> BaseCount -> Int
+                platforms:
+                    Android: &platform
+                        app_versions: in_progress
+                        ticket: https://your-tracker.com
+                    iOS: *platform
+                    Flutter: *platform
+                    WebSmartTV: *platform
+                    Unity: *platform

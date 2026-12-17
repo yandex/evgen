@@ -1,0 +1,2 @@
+{{~!-- Тип значений в интерфейсе трекера: null доходит до него только в новых режимах без not_send_null_parameters --~}}
+{{~#if (or (isLegacyPrimitiveSending) @root.notSendNullParameters)~}}Any{{~else~}}Any?{{~/if~}}

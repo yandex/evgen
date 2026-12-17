@@ -66,6 +66,7 @@ code:
     disable_sending_meta: boolean # Отключить _meta для этой платформы (опционально)
     meta_to_send: array           # Какие поля включить в _meta: ['event', 'interfaces'] (опционально)
     not_send_null_parameters: boolean # Не передавать в trackEvent ключи с null (опционально)
+    send_primitive_parameters_type: string # Как передавать примитивные параметры: legacy | string | as-is (опционально)
     language_version: string   # Версия языка из поля language, например '6' или '6.0' (опционально)
 
 doc:
@@ -81,6 +82,7 @@ options:
   disable_sending_meta: boolean # Отключить добавление _meta атрибута в событиях
   meta_to_send: array           # Какие поля включить в _meta: ['event', 'interfaces']
   not_send_null_parameters: boolean # Не передавать в trackEvent ключи с null/undefined (зависит от языка)
+  send_primitive_parameters_type: string # Как передавать примитивные параметры: legacy (по умолчанию) | string | as-is
 ```
 
 ### Поддерживаемые языки
@@ -260,6 +262,56 @@ code:
     class_name: 'EvgenAnalytics'
     not_send_null_parameters: true
 ```
+
+#### `send_primitive_parameters_type`
+Управляет тем, в каком виде примитивные параметры передаются в `trackEvent`. Примитивные — параметры с типами `Int`, `Long Int`, `Double`, `Bool`, `TimeMilliseconds`, а также с `!ref` на глобальный тип-алиас одного из них, в том числе через цепочку алиасов. Enum, Const, List, Dict и пользовательские типы не затрагиваются, `_meta` тоже.
+
+- `legacy` (по умолчанию) — как в предыдущих версиях EvGen; приведение к строке зависит от языка и от того, откуда пришёл параметр (см. таблицу ниже)
+- `string` — все примитивные параметры приводятся к строке: `true`/`false`, числа — в десятичной записи языка. Значение null у optional-параметров остаётся null, поэтому `not_send_null_parameters` его отфильтрует
+- `as-is` — все примитивные параметры передаются без преобразования
+
+Поведение `legacy`:
+
+| Язык | Параметры события | Глобальные параметры | Платформенные параметры |
+|---|---|---|---|
+| `kotlin` | `Int`, `Long Int`, `Double`, `Bool`, `TimeMilliseconds` — строкой | как есть | как есть |
+| `java` | non-null примитивы — строкой | как есть | как есть |
+| `swift` | `Bool`, `Int`, `Long Int`, `Double`, `TimeMilliseconds` — строкой | то же | `Int`, `Long Int`, `Double`, `TimeMilliseconds` — строкой, `Bool` как есть |
+| `c_sharp` | как есть | `Bool` — строкой | `Bool` — строкой |
+| `dart`, `type_script` | как есть | как есть | как есть |
+
+**Null в режимах `string` и `as-is`.** Значение null у optional-параметров и параметров с `default_value: null` не преобразуется, а что с ним делать дальше, решает `not_send_null_parameters`. В трёх языках сгенерированный код в новых режимах отличается от `legacy`:
+
+- **Kotlin.** Карты параметров допускают null, поэтому nullable-параметры компилируются. Тип параметра `trackEvent` в интерфейсе трекера зависит от `not_send_null_parameters`:
+
+  | `not_send_null_parameters` | Что получает трекер | Параметр `trackEvent` в интерфейсе трекера |
+  |---|---|---|
+  | `false` (по умолчанию) | ключи с null передаются | `parameters: Map<String, Any?>` |
+  | `true` | ключи с null отфильтрованы | `parameters: Map<String, Any>` |
+
+  При переходе с `legacy` без `not_send_null_parameters: true` в своей реализации трекера замените `Map<String, Any>` на `Map<String, Any?>`.
+- **Swift.** При `not_send_null_parameters: false` вместо nil в словарь кладётся `NSNull()`, и ключ доходит до трекера. При `true` ключ с nil в словарь не попадает.
+- **Java.** Nullable-примитивы в параметрах события объявляются объектными типами (`Integer`, `Long`, `Double`, `Boolean`), чтобы в метод можно было передать null.
+
+В `legacy` всё это ведёт себя как раньше: в Kotlin интерфейс трекера остаётся `Map<String, Any>`, примитивный параметр события со значением null уходит строкой `"null"`, а остальные nullable-параметры дают некомпилируемый код; в Swift ключ с nil пропадает при любом значении `not_send_null_parameters`; в Java optional-примитивы события объявлены как `int`, `long`, `double`, `boolean`.
+
+Опцию можно задать глобально в `options` и переопределить для конкретной платформы в `code`: значение в конфиге платформы имеет приоритет над глобальным. Неизвестное значение, в том числе явный `null`, приводит к ошибке генерации.
+
+**Пример — все платформы передают примитивы как есть, кроме Android:**
+```yaml
+options:
+  send_primitive_parameters_type: as-is
+
+code:
+  Android:
+    platform: 'Android'
+    output_dir: 'android'
+    language: 'kotlin'
+    class_name: 'EvgenAnalytics'
+    send_primitive_parameters_type: string
+```
+
+Сгенерированный код для всех языков в обоих режимах — в `tutorial/11.send_primitive_parameters_type/`.
 
 #### `language_version`
 Версия языка, указанного в поле `language` этой платформы. Задаётся строкой из чисел через точку (`'6'`, `'6.0'`, `'5.10'`); число из YAML тоже принимается, но версии вроде `5.10` пишите в кавычках, иначе YAML прочитает их как `5.1`. Значение другого формата приводит к ошибке генерации для этой платформы. Версия доступна шаблонам любого языка как переменная `languageVersion`.
@@ -746,6 +798,13 @@ EvGen использует шаблоны Handlebars для генерации �
       - `isNamedCustomType` - `{{#if (isNamedCustomType parameter.type)}}именованный тип{{/if}}`
       - `isRef` - `{{#if (isRef parameter.type)}}ссылка на глобальный тип{{/if}}`
       - `extractRef` - `{{extractRef parameter.type}}` → извлекает имя типа из `!ref_TypeName`
+      - `primitiveParameterType` - `{{primitiveParameterType parameter}}` → `Int`, `Long Int`, `Double`, `Bool` или `TimeMilliseconds` (с учётом `!ref` на глобальный тип-алиас), для остальных типов — `undefined`
+      - `isNullableParameter` - `{{#if (isNullableParameter parameter)}}?{{/if}}` → истина для optional-параметров и параметров с `default_value: null`
+    * передача примитивных параметров (`send_primitive_parameters_type`):
+      - `isLegacyPrimitiveSending` - `{{#if (isLegacyPrimitiveSending)}}старое поведение{{/if}}` → истина в режиме `legacy`
+      - `isStringifiedParameter` - `{{#if (isStringifiedParameter parameter)}}.toString(){{/if}}` → истина, если режим `string` и параметр примитивный
+      - `stringifiedParameters` - `{{#each (stringifiedParameters parameters)}}{{name}}{{/each}}` → параметры, которые нужно привести к строке
+      - `hasStringifiedParameters` - `{{#if (hasStringifiedParameters allVersions)}}импорт{{/if}}` → есть ли такие параметры хотя бы в одной версии события
     * фильтрация:
       - `filterTruthy` - `{{#filterTruthy events "isActive"}}{{#each this}}{{name}} is truthy{{/each}}{{/filterTruthy}}`
       - `filterFalsy` - `{{#filterFalsy parameters "isOptional"}}{{#each}}{{name}} is required{{/each}}{{/filterFalsy}}`
@@ -788,6 +847,7 @@ code:
 - **`sendMetaEvent`** (`boolean`) - включать ли версию события в `_meta.event`
 - **`sendMetaInterfaces`** (`boolean`) - включать ли интерфейсы в `_meta.interfaces`
 - **`notSendNullParameters`** (`boolean`) - если `true`, в сгенерированном `trackEvent` из итогового словаря параметров убираются ключи со значением null (в TypeScript также `undefined`); задаётся опцией `not_send_null_parameters` в YAML
+- **`sendPrimitiveParametersType`** (`'legacy' | 'string' | 'as-is'`) - режим передачи примитивных параметров из опции `send_primitive_parameters_type`, по умолчанию `legacy`
 - **`languageVersion`** (`string | undefined`) - версия языка из опции `language_version`; в Swift-шаблонах от неё зависят хелперы `typeFormat`, `anyType` и `isSendableMode`
 
 #### Параметры
@@ -1191,5 +1251,5 @@ Events:
 - Можно использовать вложенные ключи через точку: `file:key.nested_key.deep_key`
 - Префикс `_included` к ключу говорит парсеру, что нужно включить содержимое объекта из другого файла
 
-Эта документация охватывает все основные возможности EvGen. Для более детального изучения рекомендуется изучить примеры в папке `tutorial/` пакета. Про `param_name_case` на всех языках генерации — `tutorial/10.param_name_case/` (в конфиге задано `param_name_case: upper`).
+Эта документация охватывает все основные возможности EvGen. Для более детального изучения рекомендуется изучить примеры в папке `tutorial/` пакета. Про `param_name_case` на всех языках генерации — `tutorial/10.param_name_case/` (в конфиге задано `param_name_case: upper`). Про `send_primitive_parameters_type` — `tutorial/11.send_primitive_parameters_type/` (режимы `string` и `as-is` для всех языков).
 

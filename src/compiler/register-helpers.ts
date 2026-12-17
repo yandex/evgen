@@ -31,7 +31,13 @@ import {
     isNamedCustomType,
     logger,
     yamlScalar,
+    isPrimitiveParameterType,
+    primitiveParameterType,
+    isNullableParameter,
+    DEFAULT_SEND_PRIMITIVE_PARAMETERS_TYPE,
 } from '../helpers';
+import type { GlobalType } from '../types/parsed-types';
+import type { SendPrimitiveParametersType } from '../types/evgen-config';
 import { applyCase } from '../helpers/parameter-case';
 import { typeFormat as typescriptTypeformat } from '../languages/typescript/types';
 import { swiftHelpers } from '../languages/swift/helpers';
@@ -59,6 +65,28 @@ import {
 import { CompileOptions } from './types';
 
 import { Handlebars } from './types';
+
+interface PrimitiveSendingRoot {
+    sendPrimitiveParametersType?: SendPrimitiveParametersType;
+    globalTypes?: Record<string, GlobalType>;
+}
+
+interface TemplateOptions {
+    data?: { root?: PrimitiveSendingRoot };
+}
+
+interface TemplateParameter {
+    type: unknown;
+    defaultValue?: unknown;
+    optional?: boolean;
+}
+
+const sendPrimitiveParametersTypeOf = (options?: TemplateOptions) =>
+    options?.data?.root?.sendPrimitiveParametersType ?? DEFAULT_SEND_PRIMITIVE_PARAMETERS_TYPE;
+
+const isStringifiedParameter = (parameter: TemplateParameter, options?: TemplateOptions) =>
+    sendPrimitiveParametersTypeOf(options) === 'string' &&
+    isPrimitiveParameterType(parameter.type, options?.data?.root?.globalTypes);
 
 export const registerHelpers = (hbs: Handlebars, compileOptions: CompileOptions) => {
     hbsHelpers(['comparison', 'array', 'string', 'object', 'collection', 'math'], { hbs });
@@ -94,6 +122,31 @@ export const registerHelpers = (hbs: Handlebars, compileOptions: CompileOptions)
     hbs.registerHelper('upperFirstLetter', upperFirstLetter);
     hbs.registerHelper('upperCase', upperCase);
     hbs.registerHelper('yamlScalar', yamlScalar);
+    hbs.registerHelper('isNullableParameter', isNullableParameter);
+    hbs.registerHelper(
+        'isLegacyPrimitiveSending',
+        (options?: TemplateOptions) => sendPrimitiveParametersTypeOf(options) === 'legacy'
+    );
+    hbs.registerHelper('isStringifiedParameter', isStringifiedParameter);
+    hbs.registerHelper(
+        'primitiveParameterType',
+        (parameter: TemplateParameter, options?: TemplateOptions) =>
+            primitiveParameterType(parameter.type, options?.data?.root?.globalTypes)
+    );
+    hbs.registerHelper(
+        'stringifiedParameters',
+        (parameters: TemplateParameter[] | undefined, options?: TemplateOptions) =>
+            (parameters ?? []).filter((parameter) => isStringifiedParameter(parameter, options))
+    );
+    hbs.registerHelper(
+        'hasStringifiedParameters',
+        (versions: { parameters?: TemplateParameter[] }[] | undefined, options?: TemplateOptions) =>
+            (versions ?? []).some((version) =>
+                (version.parameters ?? []).some((parameter) =>
+                    isStringifiedParameter(parameter, options)
+                )
+            )
+    );
 
     if (compileOptions.language) {
         switch (compileOptions.language) {

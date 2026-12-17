@@ -1,0 +1,11 @@
+{{~!-- Префикс `_` у параметра со значением по умолчанию из другого параметра ставится перед именем
+     переменной, а не перед всем выражением: иначе в string получится `_String.valueOf(...)`. --~}}
+{{~#if (isStringifiedParameter parameter)~}}
+    {{~#if nullable~}}
+        java.util.Objects.toString({{#if (isRef parameter.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=parameter}}, null)
+    {{~else~}}
+        String.valueOf({{#if (isRef parameter.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=parameter}})
+    {{~/if~}}
+{{~else~}}
+    {{#if (isRef parameter.defaultValue)}}_{{/if}}{{~>variableValueFormat parameter=parameter~}}
+{{~/if~}}

@@ -10,6 +10,9 @@ import { type {{@root.classname}} } from './{{snakecase @root.classname}}'
 {{#unless @root.disableSendingMeta}}
 import { makeMetaParams } from './{{snakecase @root.classname}}'
 {{/unless}}
+{{#if (hasStringifiedParameters allVersions)}}
+import { stringifyPrimitiveParameters as _stringifyPrimitiveParameters } from './{{snakecase @root.classname}}'
+{{/if}}
 
 {{#filterTruthy this.namedEnums "type.Enum.name" }}
 {{#if this}}
@@ -117,7 +120,7 @@ export function {{camelcase this.name}}{{#unless @root.onlyLastVersion}}{{#gt th
         {{~/filterTruthy~}}
         {{~/if~}}
         {{~#unless @root.disableSendingMeta}}_meta{{/unless~}} }
-    {{snakecase @root.classname}}.trackEvent({{#unless (isEmpty additionalNamespaces)}}`${namespace}.{{this.event}}`{{else}}"{{this.event}}"{{/unless}}, enhancedParams);
+    {{snakecase @root.classname}}.trackEvent({{#unless (isEmpty additionalNamespaces)}}`${namespace}.{{this.event}}`{{else}}"{{this.event}}"{{/unless}}, {{>stringifyParameters value='enhancedParams' parameters=this.parameters imported=true}});
 }
 
 {{/each}}

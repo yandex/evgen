@@ -1,0 +1,5 @@
+{{~!-- nullable должен совпадать с nullability значения в сгенерированном коде, иначе ?. даст String? --~}}
+{{~#if (isStringifiedParameter parameter)~}}
+    {{~#if nullable}}?{{/if~}}
+    .toString()
+{{~/if~}}

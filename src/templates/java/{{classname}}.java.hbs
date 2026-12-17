@@ -52,7 +52,7 @@ public final class {{classname}} {
             {{/filterDefined}}
             Map<String, Object> params = new HashMap<>();
             {{#each globalParameters.parameters}}
-            params.put("{{paramNameCase name}}", {{#if (isRef this.defaultValue)}}_{{camelcase this.name}}{{else}}{{>variableValueFormat parameter=this}}{{/if}});
+            params.put("{{paramNameCase name}}", {{#if (isRef this.defaultValue)}}_{{camelcase this.name}}{{else}}{{>stringifyValue parameter=this nullable=(isNullableParameter this)}}{{/if}});
             {{/each}}
             this.paramsMap = params;
         }
@@ -105,7 +105,7 @@ public final class {{classname}} {
             {{/if}}
             Map<String, Object> params = new HashMap<>();
             {{#each platformParameters.parameters}}
-            params.put("{{paramNameCase name}}", {{#if (isRef this.defaultValue)}}_{{camelcase this.name}}{{else}}{{>variableValueFormat parameter=this}}{{/if}});
+            params.put("{{paramNameCase name}}", {{#if (isRef this.defaultValue)}}_{{camelcase this.name}}{{else}}{{>stringifyValue parameter=this nullable=(isNullableParameter this)}}{{/if}});
             {{/each}}
             this.paramsMap = params;
         }
@@ -123,7 +123,7 @@ public final class {{classname}} {
         void trackEvent(final String eventName, final Map<String, ?> parameters);
     }
     
-    public EvgenAppAnalytics(Tracker tracker, GlobalParamsProvider globalParamsProvider, PlatformParamsProvider platformParamsProvider) {
+    public {{classname}}(Tracker tracker, GlobalParamsProvider globalParamsProvider, PlatformParamsProvider platformParamsProvider) {
         this.tracker = tracker;
         this.globalParamsProvider = globalParamsProvider;
         this.platformParamsProvider = platformParamsProvider;
@@ -216,7 +216,11 @@ public final class {{classname}} {
         {{~#unless (isEmpty additionalNamespaces)}}{{pascalcase this.name}}Namespaces{{#gt this.version 1}}V{{this.version}}{{/gt}} namespace, {{/unless~}}
         {{~#filterUndefined parameters 'type.Const'~}}
             {{~#each this~}}
-                {{~typeFormat this}} {{camelcase name~}}
+                {{~#if (and (not (isLegacyPrimitiveSending)) (isNullableParameter this))~}}
+                    {{nullableTypeFormat this}}
+                {{~else~}}
+                    {{typeFormat this}}
+                {{~/if}} {{camelcase name~}}
                 {{~#unless @last}}, {{/unless~}}
             {{~/each~}}
         {{~/filterUndefined~}}
@@ -231,11 +235,15 @@ public final class {{classname}} {
         Map<String, Object> params = new HashMap<>();
         {{#each parameters}}
         params.put("{{paramNameCase name}}"
-        {{~#contains (toArray 'int' 'long' 'double' 'boolean') (typeFormat this)~}}
-            , String.valueOf({{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}})
+        {{~#if (isLegacyPrimitiveSending)~}}
+            {{~#contains (toArray 'int' 'long' 'double' 'boolean') (typeFormat this)~}}
+                , String.valueOf({{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}})
+            {{~else~}}
+                , {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
+            {{~/contains~}}
         {{~else~}}
-            , {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}}
-        {{~/contains~}}
+            , {{>stringifyValue parameter=this nullable=(isNullableParameter this)~}}
+        {{~/if~}}
         );
         {{/each}}
         {{#unless @root.disableSendingMeta}}

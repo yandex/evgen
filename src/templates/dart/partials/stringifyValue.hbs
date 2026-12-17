@@ -1,0 +1,5 @@
+{{~>variableValueFormat parameter=parameter~}}
+{{~#if (isStringifiedParameter parameter)~}}
+    {{~#if (isNullableParameter parameter)}}?{{/if~}}
+    .toString()
+{{~/if~}}

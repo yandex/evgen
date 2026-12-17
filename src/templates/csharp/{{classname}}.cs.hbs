@@ -111,15 +111,15 @@ public class {{classname}} {
             {{/each}}
             {{/filterDefined}}
             {{#each globalParameters.parameters}}
-            {{#eq this.type 'Bool'}}
+            {{#and (isLegacyPrimitiveSending) (eq this.type 'Bool')}}
             if ({{camelcase this.name}}) {
                 parameters.Add("{{paramNameCase this.name}}", "true");
             } else {
                 parameters.Add("{{paramNameCase this.name}}", "false");
             }
             {{else}}
-            parameters.Add("{{paramNameCase this.name}}", {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}})
-            {{/eq}}
+            parameters.Add("{{paramNameCase this.name}}", {{#if (isRef this.defaultValue)}}_{{/if}}{{>stringifyValue parameter=this}}){{#unless (isLegacyPrimitiveSending)}};{{/unless}}
+            {{/and}}
             {{/each}}
             return parameters;
         }
@@ -173,15 +173,15 @@ public class {{classname}} {
             {{/each}}
             {{/filterDefined}}
             {{#each platformParameters.parameters}}
-            {{#eq this.type 'Bool'}}
+            {{#and (isLegacyPrimitiveSending) (eq this.type 'Bool')}}
             if ({{camelcase this.name}}) {
                 parameters.Add("{{paramNameCase this.name}}", "true");
             } else {
                 parameters.Add("{{paramNameCase this.name}}", "false");
             }
             {{else}}
-            parameters.Add("{{paramNameCase this.name}}", {{#if (isRef this.defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}})
-            {{/eq}}
+            parameters.Add("{{paramNameCase this.name}}", {{#if (isRef this.defaultValue)}}_{{/if}}{{>stringifyValue parameter=this}}){{#unless (isLegacyPrimitiveSending)}};{{/unless}}
+            {{/and}}
             {{/each}}
             {{/if}}
             return parameters;
@@ -265,10 +265,12 @@ public class {{classname}} {
         {{/filterDefined}}
         var parameters = new Dictionary<string, object>();
         {{#each parameters}}
-        parameters.Add("{{paramNameCase name}}", {{#if (isRef defaultValue)}}_{{/if}}{{>variableValueFormat parameter=this}});
-        {{~#contains (toArray 'Int' 'Long' 'Double' 'Boolean') (typeFormat this)~}}
-            .ToString()
-        {{~/contains}}
+        parameters.Add("{{paramNameCase name}}", {{#if (isRef defaultValue)}}_{{/if}}{{>stringifyValue parameter=this}});
+        {{~#if (isLegacyPrimitiveSending)~}}
+            {{~#contains (toArray 'Int' 'Long' 'Double' 'Boolean') (typeFormat this)~}}
+                .ToString()
+            {{~/contains~}}
+        {{~/if}}
 
         {{/each}}
         {{#unless @root.disableSendingMeta}}

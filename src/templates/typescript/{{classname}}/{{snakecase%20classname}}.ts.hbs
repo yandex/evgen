@@ -90,6 +90,25 @@ export interface {{classname}} {
     trackEvent: {{classname}}Tracker['trackEvent']
 }
 
+{{#eq @root.sendPrimitiveParametersType 'string'}}
+export function stringifyPrimitiveParameters(
+    parameters: Record<string, any>,
+    keys: readonly string[]
+): Record<string, any> {
+    const result: Record<string, any> = { ...parameters };
+    keys.forEach((key) => {
+        if (!Object.prototype.hasOwnProperty.call(result, key)) {
+            return;
+        }
+        const value = result[key];
+        if (value !== undefined && value !== null) {
+            result[key] = String(value);
+        }
+    });
+    return result;
+}
+
+{{/eq}}
 export function create{{classname}} (
     eventTracker: {{classname}}Tracker,
     globalParamsProvider: {{classname}}GlobalParamsProvider,
@@ -99,8 +118,8 @@ export function create{{classname}} (
     const trackEvent: {{classname}}Tracker['trackEvent'] = (event, parameters) =>  {
         const mergedParameters =  {
             ...parameters,
-            ...globalParamsProvider.getGlobalParams(),
-            ...platformParamsProvider.getPlatformParams(),
+            ...{{>stringifyParameters value='globalParamsProvider.getGlobalParams()' parameters=globalParameters.parameters}},
+            ...{{>stringifyParameters value='platformParamsProvider.getPlatformParams()' parameters=platformParameters.parameters}},
         };
         {{#if @root.notSendNullParameters}}
         const payload = Object.fromEntries(

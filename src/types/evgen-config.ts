@@ -12,6 +12,8 @@ export type MetaField = 'event' | 'interfaces';
 
 export type CaseMode = 'snake' | 'camel' | 'pascal' | 'upper' | 'no';
 
+export type SendPrimitiveParametersType = 'legacy' | 'string' | 'as-is';
+
 export interface CodeConfig {
     platform: string;
     output_dir: string;
@@ -25,6 +27,7 @@ export interface CodeConfig {
     disable_sending_meta?: boolean;
     meta_to_send?: MetaField[];
     not_send_null_parameters?: boolean;
+    send_primitive_parameters_type?: SendPrimitiveParametersType;
     language_version?: string;
 }
 
@@ -68,4 +71,14 @@ interface EvgenOptions {
      * Can be overridden per-platform in code config.
      */
     not_send_null_parameters?: boolean;
+    /**
+     * How primitive parameters (Int, Long Int, Double, Bool, TimeMilliseconds) are passed to `trackEvent`.
+     *
+     * 'legacy' (default) - as before: conversion to string depends on language and parameter kind
+     * 'string' - all primitive parameters are converted to strings (null stays null)
+     * 'as-is' - all primitive parameters are passed without conversion
+     *
+     * Can be overridden per-platform in code config.
+     */
+    send_primitive_parameters_type?: SendPrimitiveParametersType;
 }

@@ -1,0 +1,55 @@
+.GlobalParams:
+    description: Глобальные параметры с необязательными значениями
+    parameters:
+        optionalGlobalFlag:
+            type: Bool
+            optional: true
+            description: Необязательный Bool
+        optionalGlobalName:
+            type: String
+            optional: true
+            description: Необязательная строка
+
+.PlatformParams:
+    Android: &platform_params
+        description: Платформенные параметры с необязательными значениями
+        parameters:
+            optionalPlatformScore:
+                type: Int
+                optional: true
+                description: Необязательный Int
+    iOS: *platform_params
+    Flutter: *platform_params
+    WebSmartTV: *platform_params
+    Unity: *platform_params
+
+Events:
+    Player:
+        Started:
+            v1:
+                description: Событие с необязательными параметрами разных типов
+                parameters:
+                    requiredId:
+                        type: String
+                        description: Обязательная строка
+                    optionalScore:
+                        type: Int
+                        optional: true
+                        description: Необязательный Int
+                    optionalContext:
+                        type: String
+                        optional: true
+                        description: Необязательная строка
+                    volume:
+                        type: Int
+                        optional: true
+                        default_value: 100
+                        description: Необязательный Int со значением по умолчанию
+                platforms:
+                    Android: &platform
+                        app_versions: in_progress
+                        ticket: https://your-tracker.com
+                    iOS: *platform
+                    Flutter: *platform
+                    WebSmartTV: *platform
+                    Unity: *platform

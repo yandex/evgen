@@ -1,0 +1,76 @@
+# Tutorial 11 — send_primitive_parameters_type: как примитивные параметры
+# (Int, Long Int, Double, Bool, TimeMilliseconds) передаются в trackEvent.
+#   legacy (по умолчанию) — как раньше, зависит от языка и вида параметра
+#   string — все примитивы приводятся к строке, null остаётся null
+#   as-is  — все примитивы передаются без преобразования
+# Глобально задан режим string, конфиги *_as_is переопределяют его на as-is.
+options:
+  send_primitive_parameters_type: string
+
+code:
+  AndroidJava:
+    platform: 'Android'
+    output_dir: 'android_java'
+    language: 'java'
+    class_name: 'EvgenAnalytics'
+  AndroidJavaAsIs:
+    platform: 'Android'
+    output_dir: 'android_java_as_is'
+    language: 'java'
+    class_name: 'EvgenAnalytics'
+    send_primitive_parameters_type: as-is
+  AndroidKotlin:
+    platform: 'Android'
+    output_dir: 'android_kotlin'
+    language: 'kotlin'
+    class_name: 'EvgenAnalytics'
+  AndroidKotlinAsIs:
+    platform: 'Android'
+    output_dir: 'android_kotlin_as_is'
+    language: 'kotlin'
+    class_name: 'EvgenAnalytics'
+    send_primitive_parameters_type: as-is
+  iOSSwift:
+    platform: 'iOS'
+    output_dir: 'ios_swift'
+    language: 'swift'
+    class_name: 'EvgenAnalytics'
+  iOSSwiftAsIs:
+    platform: 'iOS'
+    output_dir: 'ios_swift_as_is'
+    language: 'swift'
+    class_name: 'EvgenAnalytics'
+    send_primitive_parameters_type: as-is
+  Flutter:
+    platform: 'Flutter'
+    output_dir: 'flutter'
+    language: 'dart'
+    class_name: 'EvgenAnalytics'
+  FlutterAsIs:
+    platform: 'Flutter'
+    output_dir: 'flutter_as_is'
+    language: 'dart'
+    class_name: 'EvgenAnalytics'
+    send_primitive_parameters_type: as-is
+  WebSmartTV:
+    platform: 'WebSmartTV'
+    output_dir: 'web_smart_tv'
+    language: 'type_script'
+    class_name: 'EvgenAnalytics'
+  WebSmartTVAsIs:
+    platform: 'WebSmartTV'
+    output_dir: 'web_smart_tv_as_is'
+    language: 'type_script'
+    class_name: 'EvgenAnalytics'
+    send_primitive_parameters_type: as-is
+  Unity:
+    platform: 'Unity'
+    output_dir: 'unity'
+    language: 'c_sharp'
+    class_name: 'EvgenAnalytics'
+  UnityAsIs:
+    platform: 'Unity'
+    output_dir: 'unity_as_is'
+    language: 'c_sharp'
+    class_name: 'EvgenAnalytics'
+    send_primitive_parameters_type: as-is

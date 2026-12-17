@@ -1,10 +1,13 @@
-    private fun trackEvent(event: String, parameters: MutableMap<String, Any>) {
+    {{#if (and @root.notSendNullParameters (not (isLegacyPrimitiveSending)))}}
+    @Suppress("UNCHECKED_CAST")
+    {{/if}}
+    private fun trackEvent(event: String, parameters: MutableMap<String, {{>valueType}}>) {
         globalParamsProvider.getGlobalParams().writeAllTo(parameters)
         platformParamsProvider.getPlatformParams().writeAllTo(parameters)
         {{#if @root.notSendNullParameters}}
         parameters.entries.removeAll { it.value == null }
         {{/if}}
-        eventTracker.trackEvent(event, parameters)
+        eventTracker.trackEvent(event, parameters{{#if (and @root.notSendNullParameters (not (isLegacyPrimitiveSending)))}} as Map<String, Any>{{/if}})
     }
 
     {{#unless @root.disableSendingMeta}}

@@ -1,0 +1,15 @@
+{{~#if (isStringifiedParameter parameter)~}}
+    {{~#eq (primitiveParameterType parameter) 'Bool'~}}
+        {{~#if (isNullableParameter parameter)~}}
+            {{>variableValueFormat parameter=parameter}}.HasValue ? ({{>variableValueFormat parameter=parameter}}.Value ? "true" : "false") : null
+        {{~else~}}
+            {{>variableValueFormat parameter=parameter}} ? "true" : "false"
+        {{~/if~}}
+    {{~else~}}
+        {{~>variableValueFormat parameter=parameter~}}
+        {{~#if (isNullableParameter parameter)}}?{{/if~}}
+        .ToString(System.Globalization.CultureInfo.InvariantCulture)
+    {{~/eq~}}
+{{~else~}}
+    {{~>variableValueFormat parameter=parameter~}}
+{{~/if~}}
